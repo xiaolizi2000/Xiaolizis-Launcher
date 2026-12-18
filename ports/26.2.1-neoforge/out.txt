@@ -1,1 +1,0 @@
-[build] 26.2 / NeoForge 26.2.0.95，源文件 138 个，classpath 125 项

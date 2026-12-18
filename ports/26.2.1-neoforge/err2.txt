@@ -1,9 +1,0 @@
-[31;1mResourceUnavailable: [0mC:\Users\Administrator\Desktop\Xiaolizis Launcher v1.4.1\ports\26.2.1-neoforge\build-nf.ps1:56[0m
-[31;1m[0m[36;1mLine |[0m
-[31;1m[0m[36;1m[36;1m  56 | [0m [36;1m& $javac -encoding UTF-8 -proc:none -nowarn -d $classes -cp ($cp -joi[0m …[0m
-[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
-[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mProgram 'javac.exe' failed to run: An error occurred trying to start process 'C:\Program[0m
-[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m     | [31;1mFiles\Java\jdk-25.0.5.0.2\bin\javac.exe' with working directory 'C:\Users\Administrator\Desktop\Xiaolizis[0m
-[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m[31;1m[36;1m     | [31;1mLauncher v1.4.1\ports\26.2.1-neoforge'. 文件名或扩展名太长。At C:\Users\Administrator\Desktop\Xiaolizis Launcher[0m
-[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m[31;1m[36;1m[31;1m[36;1m     | [31;1mv1.4.1\ports\26.2.1-neoforge\build-nf.ps1:56 char:1 + & $javac -encoding UTF-8 -proc:none -nowarn -d $classes[0m
-[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m[31;1m[36;1m[31;1m[36;1m[31;1m[36;1m     | [31;1m-cp ($cp -joi … + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.[0m
