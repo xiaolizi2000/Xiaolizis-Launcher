@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "xiaolizi_neoforge_bridge",
+  "version": "${version}",
+  "name": "Xiaolizi's NeoForge Bridge",
+  "description": "让 NeoForge 版的 Xiaolizi's Practical Mod 直接跑在 Fabric 上：提供 net.neoforged API 兼容层，并把 Fabric 回调翻译成 NeoForge 事件。",
+  "authors": ["Xiaolizi"],
+  "contact": {
+    "homepage": "https://github.com/xiaolizi2000/Xiaolizi-s-Practical-Mod",
+    "issues": "https://github.com/xiaolizi2000/Xiaolizi-s-Practical-Mod/issues"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.xiaolizi.bridge.NeoForgeBridge"
+    ]
+  },
+  "mixins": [
+    "xiaolizibridge.mixins.json",
+    "optimizecore.mixins.json",
+    "xiaolizicompanion.mixins.json"
+  ],
+  "jars": [
+    { "file": "META-INF/jars/xiaolizi-practical-mod-1.4.1-mc26.3.jar" },
+    { "file": "META-INF/jars/jlayer-1.0.1.4.jar" },
+    { "file": "META-INF/jars/jcodec-0.2.5.jar" },
+    { "file": "META-INF/jars/jcodec-javase-0.2.5.jar" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

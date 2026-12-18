@@ -1,0 +1,54 @@
+package com.xiaolizi.companion;
+
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.resources.ResourceKey;
+
+/** Custom single-use water bottle that restores thirst when its drink animation finishes. */
+public final class DrinkableWaterBottle extends Item {
+
+    private final boolean boiled;
+
+    public DrinkableWaterBottle(boolean boiled, ResourceKey<Item> itemKey) {
+        super(new Item.Properties().stacksTo(1));
+        this.boiled = boiled;
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        // 本模组只装客户端；连别人的服务器时服务端不认识这瓶水，别让客户端单方面播喝水动画
+        if (level.isClientSide() && level.getServer() == null) return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
+        player.startUsingItem(hand);
+        return net.minecraft.world.InteractionResultHolder.consume(player.getItemInHand(hand));
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack) {
+        return 32;
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.DRINK;
+    }
+
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+        if (!level.isClientSide() && entity instanceof Player player) {
+            if (boiled) {
+                ThirstSystem.restore(player, 8);
+            } else {
+                ThirstSystem.drinkUntreatedWater(player, 6);
+            }
+        }
+        return new ItemStack(Items.GLASS_BOTTLE);
+    }
+}
+

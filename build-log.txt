@@ -1,0 +1,19 @@
+[1/6] Preparing SWT runtime...
+[INFO] Using JDK at "C:\Program Files\Java\jdk-25.0.5.0.2\bin"
+[2/6] Cleaning previous output...
+[3/6] Compiling launcher sources...
+ע: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+ע: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[4/6] Compiling loader plugins...
+�������嵥
+��������: FabricPlugin.class(���� = 5198) (��� = 2552)(ѹ���� 50%)
+��������: ForgePlugin.class(���� = 6737) (��� = 3450)(ѹ���� 48%)
+��������: NeoForgePlugin.class(���� = 7242) (��� = 3654)(ѹ���� 49%)
+��������: META-INF/services/(���� = 0) (��� = 0)(�洢�� 0%)
+��������: META-INF/services/MinimalLauncher$LauncherPlugin(���� = 43) (��� = 27)(ѹ���� 37%)
+[5/6] Packaging app image...
+[6/6] Building MSI...
+
+Build OK.
+  app : dist\XiaoliziLauncher\XiaoliziLauncher.exe
+  msi : dist\installer\XiaoliziLauncher-1.4.1.msi

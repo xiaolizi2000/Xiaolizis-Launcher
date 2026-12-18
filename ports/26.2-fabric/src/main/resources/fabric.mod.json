@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "xiaolizicompanion",
+  "version": "${version}",
+  "name": "Xiaolizi's Practical Mod",
+  "description": "Xiaolizi's Launcher 的游戏内伴侣，Fabric 26.2 移植版。",
+  "authors": ["Xiaolizi"],
+  "contact": {
+    "homepage": "https://github.com/xiaolizi2000/Xiaolizi-s-Practical-Mod",
+    "issues": "https://github.com/xiaolizi2000/Xiaolizi-s-Practical-Mod/issues"
+  },
+  "license": "MIT",
+  "icon": "xiaolizi_companion.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.xiaolizi.companion.fabric.XiaoliziCompanionFabric"
+    ]
+  },
+  "mixins": [
+    "optimizecore.mixins.json",
+    "xiaolizicompanion.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

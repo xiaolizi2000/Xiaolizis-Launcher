@@ -1,0 +1,62 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'java'
+}
+
+version = project.property('mod_version')
+group = project.property('mod_group')
+
+base {
+    archivesName = 'xiaolizi-practical-mod'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+    maven { url = uri('https://maven.fabricmc.net/') }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.property('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:${project.property('fabric_loader_version')}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.property('fabric_api_version')}"
+
+    implementation files('libs/jlayer-1.0.1.4.jar')
+    implementation files('libs/jcodec-0.2.5.jar')
+    implementation files('libs/jcodec-javase-0.2.5.jar')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version, 'minecraft_version': project.property('minecraft_version')
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+jar {
+    from('libs') {
+        include 'jlayer-*.jar', 'jcodec-*.jar'
+        into 'META-INF/jars'
+    }
+}
+
+// 公共源码：与其它 26.x Fabric 端口完全一致的文件放在 ../fabric-shared，各端口只保留差异文件。
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../fabric-shared/src/main/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources', '../fabric-shared/src/main/resources']
+        }
+    }
+}

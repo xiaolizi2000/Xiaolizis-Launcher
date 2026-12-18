@@ -1,0 +1,74 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'java'
+}
+
+ext {
+    loom_libraries_base = 'https://bmclapi2.bangbang93.com/maven/'
+    loom_resources_base = 'https://bmclapi2.bangbang93.com/assets/'
+    loom_version_manifests = 'https://bmclapi2.bangbang93.com/mc/game/version_manifest.json'
+    loom_fabric_repository = 'https://repository.hanbings.io/proxy'
+}
+
+version = project.property('mod_version')
+group = project.property('mod_group')
+def javaVersion = (project.findProperty('java_version') ?: '25') as int
+
+base {
+    archivesName = 'xiaolizi-practical-mod'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+}
+
+repositories {
+    maven { url = uri('https://repository.hanbings.io/proxy') }
+    mavenCentral()
+    maven { url = uri('https://maven.fabricmc.net/') }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.property('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:${project.property('fabric_loader_version')}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.property('fabric_api_version')}"
+
+    implementation files('libs/jlayer-1.0.1.4.jar')
+    implementation files('libs/jcodec-0.2.5.jar')
+    implementation files('libs/jcodec-javase-0.2.5.jar')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version,
+               'minecraft_version': project.property('minecraft_version'),
+               'java_version': javaVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+jar {
+    // 第三方音频库平铺进 jar 根：Fabric 的 jars/ 嵌套包只认带 fabric.mod.json 的 mod jar，
+    // 无元数据的库 jar 放 META-INF/jars 里不会被挂到 classpath（实机验证会 ClassNotFound）。
+    from(zipTree('libs/jlayer-1.0.1.4.jar')) { exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA' }
+    from(zipTree('libs/jcodec-0.2.5.jar')) { exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA' }
+    from(zipTree('libs/jcodec-javase-0.2.5.jar')) { exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA' }
+}
+
+// 公共源码：与其它 26.x Fabric 端口完全一致的文件放在 ../fabric-shared，各端口只保留差异文件。
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../fabric-shared/src/main/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources', '../fabric-shared/src/main/resources']
+        }
+    }
+}

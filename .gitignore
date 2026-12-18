@@ -1,0 +1,46 @@
+# 构建产物
+build/
+bin/
+out/
+target/
+*.class
+*.jar.tmp
+
+# Gradle / Loom 本地缓存与临时文件
+.gradle/
+**/.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+/build/
+**/build/
+
+# 各端口的 midden 与 IDE 目录
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# 归档产物：jar 走 GitHub Releases，不提交到仓库
+dist/
+mods/
+*.log
+
+# NeoForge 编译基座（52 MB 二进制，按 README 说明由使用方本地准备）
+_nf_cache/
+
+# 游戏运行目录 / 调试产物
+run/
+logs/
+crash-reports/
+
+# 启动器构建输出
+plugins/LoaderPlugins.jar
+ShortenedVersion/*.zip
+
+# 大文件快照与备份
+*.xl-bak
+
+# 启动器运行时二进制（FFmpeg 发行包、SWT 预编译包）
+ffmpeg/
+build-deps/swt/*.jar

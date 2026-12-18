@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Xiaolizi Launcher</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "MiSans", "Microsoft YaHei", system-ui, sans-serif;
+      --panel: rgba(255, 255, 255, .075);
+      --line: rgba(255, 255, 255, .13);
+      --muted: #aab9c5;
+      --text: #f3f7fa;
+      --green: #8bd76b;
+      --blue: #7bc8ed;
+    }
+
+    @font-face {
+      font-family: "MiSans";
+      src: url("misans_medium.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "MiSans";
+      src: url("MiSans-Bold.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      color: var(--text);
+      font-family: "MiSans", "Microsoft YaHei", system-ui, sans-serif;
+      background-color: #101820;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      overflow: hidden; 
+      transition: background-image 0.5s ease, background-color 0.5s ease;
+    }
+
+    /* 默认背景：城堡图片 */
+    body.bg-castle {
+      background-image: url('castle.png');
+    }
+
+    /* 可选背景：纯绿色（为了看清，稍微加深了一点，或者你可以改回 #8bd76b） */
+    body.bg-green {
+      background-image: none;
+      background-color: #2e5a3b; /* 这是一种深绿色，如果你想要亮绿色可以直接改成 #8bd76b */
+      background: linear-gradient(135deg, #1c3b27, #2e5a3b);
+    }
+
+    /* 背景遮罩，增加毛玻璃质感对比 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(16, 24, 32, 0.4); 
+      z-index: -1;
+      transition: background 0.5s ease;
+    }
+
+    /* 如果是纯绿背景，遮罩变得更轻微 */
+    body.bg-green::before {
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .scroll-container {
+      width: 100%;
+      height: 100%;
+      overflow-y: scroll;
+      scrollbar-width: none;
+    }
+    .scroll-container::-webkit-scrollbar { display: none; }
+
+    section {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 5%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: clamp(30px, 5vw, 60px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    section.active .page {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      display: grid;
+      width: 42px; height: 42px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #9be475, #48a86e);
+      color: #10251c;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 8px 26px rgba(104, 204, 128, .22);
+    }
+
+    .brand-name { font-size: 15px; font-weight: 750; letter-spacing: .04em; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    
+    /* 顶部右侧操作区 */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .top-note { color: var(--muted); font-size: 12px; }
+
+    /* 背景切换按钮样式 */
+    .bg-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 3px;
+      cursor: pointer;
+    }
+    .bg-switch span {
+      padding: 6px 12px;
+      font-size: 11px;
+      border-radius: 99px;
+      transition: all 0.3s ease;
+    }
+    .bg-switch span.active {
+      background: var(--green);
+      color: #101820;
+      font-weight: bold;
+    }
+
+    .hero { max-width: 760px; margin-bottom: 24px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 7px 11px;
+      border: 1px solid rgba(139, 215, 107, .25);
+      border-radius: 999px;
+      background: rgba(139, 215, 107, .09);
+      color: #b8f29f;
+      font-size: 12px;
+      letter-spacing: .02em;
+    }
+
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(139, 215, 107, .75);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.1;
+      letter-spacing: -.035em;
+    }
+
+    h1 span {
+      color: transparent;
+      background: linear-gradient(90deg, #c0f19d, #7bc8ed);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .intro {
+      max-width: 620px;
+      margin: 18px 0 0;
+      color: #bdcbd3;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .quick-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 23px; }
+    .quick {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .045);
+      color: #d7e4ea;
+      font-size: 11px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 14px;
+    }
+
+    h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .section-hint { color: var(--muted); font-size: 11px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .card {
+      position: relative;
+      min-height: 130px;
+      overflow: hidden;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .04);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(166, 229, 174, .38);
+      background: rgba(255, 255, 255, .09);
+    }
+
+    .card-head { display: flex; align-items: center; gap: 11px; }
+
+    .icon {
+      display: grid;
+      width: 32px; height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .08);
+      color: var(--green);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .card h3 { margin: 0; font-size: 14px; }
+    .card p { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .card-link { display: inline-flex; gap: 6px; margin-top: 10px; color: #bceba7; font-size: 11px; }
+    
+    .enter-button {
+      margin-top: 15px;
+      padding: 10px 16px;
+      border: 1px solid rgba(139, 215, 107, .3);
+      border-radius: 9px;
+      background: rgba(139, 215, 107, .12);
+      color: #c8f4b4;
+      font: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .enter-button:hover { background: rgba(139, 215, 107, .2); transform: scale(1.02); }
+    .enter-button:active { transform: scale(.97); }
+
+    .bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, .1);
+      color: #94a8b5;
+      font-size: 11px;
+    }
+
+    .bottom strong { color: #d4e0e6; font-weight: 600; }
+
+    /* 退场遮罩层 */
+    #exit-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: #101820;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 9999;
+    }
+    #exit-screen.show { opacity: 1; pointer-events: all; }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .bottom { flex-direction: column; align-items: flex-start; }
+      .top { flex-direction: column; align-items: flex-start; }
+      .top-actions { width: 100%; justify-content: space-between; margin-top: 10px; }
+    }
+  </style>
+</head>
+<body class="bg-castle">
+
+  <div class="scroll-container" id="scrollContainer">
+    
+    <!-- 第一页：欢迎首页 -->
+    <section class="active">
+      <div class="page">
+        <header class="top">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">X</div>
+            <div>
+              <div class="brand-name">XIAOLIZI LAUNCHER</div>
+              <div class="brand-caption" data-i18n="brandCaption">Minecraft, ready when you are</div>
+            </div>
+          </div>
+          
+          <div class="top-actions">
+            <!-- 背景切换选项 -->
+            <div class="bg-switch" id="bgSwitch">
+              <span class="active" onclick="setBackground('castle')">城堡背景</span>
+              <span onclick="setBackground('green')">纯色背景</span>
+            </div>
+            <div class="top-note" data-i18n="topNote">A calmer home for your Minecraft setup</div>
+          </div>
+        </header>
+
+        <div class="hero" aria-labelledby="welcome-title">
+          <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">YOUR MINECRAFT HUB</span></div>
+          <h1 id="welcome-title"><span data-i18n="headline">A world of your own.</span></h1>
+          <p class="intro" data-i18n="intro">
+            Choose a version, tune your setup, and get back to the worlds you love.
+            Your launcher tools are ready whenever you are.
+          </p>
+          <div class="quick-row" aria-label="Launcher features">
+            <span class="quick" data-i18n="pillVersions">Version management</span>
+            <span class="quick" data-i18n="pillMods">Mod discovery</span>
+            <span class="quick" data-i18n="pillDownloads">Download progress</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第二页：功能展示 -->
+    <section>
+      <div class="page">
+        <div class="section-heading">
+          <h2 data-i18n="toolsHeading">Make it yours</h2>
+          <span class="section-hint" data-i18n="toolsHint">Choose a starting point</span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-head"><div class="icon" aria-hidden="true">1</div><h3 data-i18n="playTitle">Ready to play</h3></div>
+            <p data-i18n="playText">Select a Minecraft version above, then press Play to launch your game.</p>
+            <button class="enter-button" type="button" onclick="closeAndLaunch()" data-i18n="playAction">Go to launcher controls</button>
+          </article>
+          <article class="card">
+            <div class="card-head"><div class="icon" aria-hidden="true">2</div><h3 data-i18n="modsTitle">Mods &amp; modpacks</h3></div>
+            <p data-i18n="modsText">Browse projects, install loaders, or move compatible mods between versions.</p>
+            <a class="card-link" href="https://modrinth.com/mods" data-i18n="modsAction">Explore Modrinth <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="card">
+            <div class="card-head"><div class="icon" aria-hidden="true">3</div><h3 data-i18n="skinTitle">Make your mark</h3></div>
+            <p data-i18n="skinText">Set a local offline skin for a supported modded game version.</p>
+            <span class="card-link" data-i18n="skinAction">Find Offline Skin in Tools <span aria-hidden="true">→</span></span>
+          </article>
+          <article class="card">
+            <div class="card-head"><div class="icon" aria-hidden="true">4</div><h3 data-i18n="settingsTitle">Your setup, your rules</h3></div>
+            <p data-i18n="settingsText">Adjust game options, Java, memory, language, and launcher appearance.</p>
+            <span class="card-link" data-i18n="settingsAction">Personalize in Settings <span aria-hidden="true">→</span></span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三页：准备就绪 -->
+    <section>
+      <div class="page">
+        <div class="section-heading">
+          <h2 data-i18n="downloadTitle">Downloads with clear progress</h2>
+        </div>
+        <article class="card" style="grid-column: 1 / -1;">
+          <p data-i18n="downloadText">Track downloads as they run and reuse matching files from your configured cache folder.</p>
+          <span class="card-link" data-i18n="downloadAction">Follow progress in the launcher</span>
+        </article>
+
+        <footer class="bottom">
+          <span><strong>Xiaolizi Launcher</strong> · <span data-i18n="footerTag">Built for your next blocky adventure</span></span>
+          <span data-i18n="footerHint">Tip: your selected version and Play button are always at the top.</span>
+        </footer>
+        
+        <div style="text-align: right; margin-top: 20px;">
+           <button class="enter-button" type="button" onclick="closeAndLaunch()" style="padding: 12px 24px; font-size: 14px;">进入启动器 (Enter Launcher)</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 退场遮罩层 -->
+  <div id="exit-screen">
+    <h2 style="font-size: 3rem; color: var(--green);" data-i18n="exitTitle">已准备就绪</h2>
+    <p style="color: #aab9c5; margin-top: 20px; font-size: 15px;" data-i18n="exitText">请直接关闭此浏览器标签页，回到启动器开始游戏。</p>
+  </div>
+
+  <script>
+    // === 背景切换逻辑 ===
+    function setBackground(type) {
+        const body = document.body;
+        const spans = document.querySelectorAll('.bg-switch span');
+        
+        // 移除所有模式
+        body.classList.remove('bg-castle', 'bg-green');
+        spans.forEach(span => span.classList.remove('active'));
+
+        if (type === 'castle') {
+            body.classList.add('bg-castle');
+            spans[0].classList.add('active');
+            localStorage.setItem('launcher-bg', 'castle');
+        } else {
+            body.classList.add('bg-green');
+            spans[1].classList.add('active');
+            localStorage.setItem('launcher-bg', 'green');
+        }
+    }
+
+    // 页面加载时恢复上次的选择
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedBg = localStorage.getItem('launcher-bg') || 'castle';
+        setBackground(savedBg);
+    });
+
+    // === 多语言 (i18n) 支持 ===
+    (() => {
+      const copy = {
+        en: {
+          brandCaption: "Minecraft, ready when you are",
+          topNote: "A calmer home for your Minecraft setup",
+          eyebrow: "YOUR MINECRAFT HUB",
+          headline: "A world of your own.",
+          intro: "Choose a version, tune your setup, and get back to the worlds you love. Your launcher tools are ready whenever you are.",
+          pillVersions: "Version management",
+          pillMods: "Mod discovery",
+          pillDownloads: "Download progress",
+          toolsHeading: "Make it yours",
+          toolsHint: "Choose a starting point",
+          playTitle: "Ready to play",
+          playText: "Select a Minecraft version above, then press Play to launch your game.",
+          playAction: "Go to launcher controls",
+          modsTitle: "Mods & modpacks",
+          modsText: "Browse projects, install loaders, or move compatible mods between versions.",
+          modsAction: "Explore Modrinth",
+          skinTitle: "Make your mark",
+          skinText: "Set a local offline skin for a supported modded game version.",
+          skinAction: "Find Offline Skin in Tools",
+          settingsTitle: "Your setup, your rules",
+          settingsText: "Adjust game options, Java, memory, language, and launcher appearance.",
+          settingsAction: "Personalize in Settings",
+          downloadTitle: "Downloads with clear progress",
+          downloadText: "Track downloads as they run and reuse matching files from your configured cache folder.",
+          downloadAction: "Follow progress in the launcher",
+          footerTag: "Built for your next blocky adventure",
+          footerHint: "Tip: your selected version and Play button are always at the top.",
+          exitTitle: "Ready to Launch",
+          exitText: "Please close this tab and return to the launcher to start playing."
+        },
+        zh: {
+          brandCaption: "准备就绪，随时开启 Minecraft",
+          topNote: "让你的 Minecraft 启动体验更轻松",
+          eyebrow: "你的 Minecraft 中心",
+          headline: "开启属于你的方块世界。",
+          intro: "选择游戏版本，调整启动配置，然后回到你喜爱的世界。启动器工具已准备好，等你开始冒险。",
+          pillVersions: "版本管理",
+          pillMods: "模组发现",
+          pillDownloads: "下载进度可视化",
+          toolsHeading: "打造你的专属体验",
+          toolsHint: "从这里开始",
+          playTitle: "准备好开始了吗",
+          playText: "在上方选择 Minecraft 版本，然后点击“启动游戏”进入游戏。",
+          playAction: "进入启动器控制台",
+          modsTitle: "模组与整合包",
+          modsText: "浏览模组、安装加载器，或在不同版本间迁移兼容模组。",
+          modsAction: "探索 Modrinth",
+          skinTitle: "展现你的风格",
+          skinText: "为支持的模组版本设置本地离线皮肤。",
+          skinAction: "在工具箱中打开“离线皮肤”",
+          settingsTitle: "按你的方式设置",
+          settingsText: "调整游戏选项、Java、内存、界面语言和启动器外观。",
+          settingsAction: "前往全局设置进行个性化",
+          downloadTitle: "下载进度一目了然",
+          downloadText: "实时查看下载进度，并优先复用下载缓存目录中的匹配文件。",
+          downloadAction: "在启动器中查看下载状态",
+          footerTag: "为下一场方块世界冒险而打造",
+          footerHint: "提示：当前版本选择和启动按钮始终位于窗口顶部。",
+          exitTitle: "已准备就绪",
+          exitText: "请直接关闭此浏览器标签页，回到启动器开始游戏。"
+        }
+      };
+      const language = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+      document.documentElement.lang = language === "en" ? "en" : "zh-CN";
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.dataset.i18n;
+        if (copy[language][key]) element.textContent = copy[language][key];
+      });
+    })();
+
+    // === 平滑滚动与自动播放逻辑 ===
+    const container = document.getElementById('scrollContainer');
+    const sections = document.querySelectorAll('section');
+    const totalPages = sections.length;
+    let currentPage = 0;
+    let autoScrollTimer;
+    let isAutoScrolling = true;
+    let isAnimating = false;
+
+    function smoothScrollTo(targetY, duration) {
+        const startY = container.scrollTop;
+        const distance = targetY - startY;
+        let startTime = null;
+        isAnimating = true;
+
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function animation(currentTime) {
+            if (startTime === null) startTime = currentTime;
+            const timeElapsed = currentTime - startTime;
+            const progress = Math.min(timeElapsed / duration, 1);
+            
+            container.scrollTop = startY + distance * easeInOutCubic(progress);
+            
+            if (progress < 1) {
+                requestAnimationFrame(animation);
+            } else {
+                isAnimating = false;
+            }
+        }
+        requestAnimationFrame(animation);
+    }
+
+    function scrollToNext() {
+        if (!isAutoScrolling) return;
+        currentPage++;
+        if (currentPage >= totalPages) currentPage = 0;
+        smoothScrollTo(currentPage * window.innerHeight, 600); 
+    }
+
+    container.addEventListener('scroll', () => {
+        const scrollPosition = container.scrollTop;
+        sections.forEach((section, index) => {
+            if (Math.abs(scrollPosition - index * window.innerHeight) < window.innerHeight / 2) {
+                section.classList.add('active');
+            } else {
+                section.classList.remove('active');
+            }
+        });
+    });
+
+    function startAutoScroll() {
+        clearInterval(autoScrollTimer);
+        isAutoScrolling = true;
+        autoScrollTimer = setInterval(scrollToNext, 5000); 
+    }
+
+    function stopAutoScroll() {
+        clearInterval(autoScrollTimer);
+        isAutoScrolling = false;
+    }
+
+    container.addEventListener('wheel', (e) => {
+        e.preventDefault(); 
+        if (isAnimating) return; 
+        stopAutoScroll(); 
+        
+        const pageHeight = window.innerHeight;
+        let targetPage = currentPage;
+
+        if (e.deltaY > 0) targetPage++; 
+        else if (e.deltaY < 0) targetPage--; 
+
+        targetPage = Math.max(0, Math.min(targetPage, totalPages - 1));
+
+        if (targetPage !== currentPage) {
+            currentPage = targetPage;
+            smoothScrollTo(currentPage * pageHeight, 600); 
+        }
+
+        clearTimeout(window.resumeTimer);
+        window.resumeTimer = setTimeout(() => { startAutoScroll(); }, 6000);
+    }, { passive: false });
+
+    window.onload = () => {
+        startAutoScroll();
+    };
+
+    // === 退场与关闭逻辑 ===
+    function closeAndLaunch() {
+        document.getElementById('exit-screen').classList.add('show');
+        
+        if (typeof window.launcherEnter === "function") {
+            window.launcherEnter();
+        }
+
+        setTimeout(() => {
+            window.open('', '_self', '');
+            window.close();
+        }, 600);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.xiaolizi.companion.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "PlayerAttachmentMixin",
+    "PlayerTickMixin",
+    "ItemStackMaxStackSizeMixin",
+    "KeyboardInputMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

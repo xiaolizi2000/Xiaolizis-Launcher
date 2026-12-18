@@ -1,0 +1,79 @@
+plugins {
+    id 'fabric-loom' version '1.17.21'
+    id 'java'
+}
+
+ext {
+    loom_libraries_base = 'https://bmclapi2.bangbang93.com/maven/'
+    loom_resources_base = 'https://bmclapi2.bangbang93.com/assets/'
+    loom_version_manifests = 'https://bmclapi2.bangbang93.com/mc/game/version_manifest.json'
+    loom_fabric_repository = 'https://repository.hanbings.io/proxy'
+}
+
+version = project.property('mod_version')
+group = project.property('mod_group')
+def javaVersion = (project.findProperty('java_version') ?: '25') as int
+
+base {
+    archivesName = 'xiaolizi-practical-mod'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+}
+
+repositories {
+    maven { url = uri('https://repository.hanbings.io/proxy') }
+    mavenCentral()
+    maven { url = uri('https://maven.fabricmc.net/') }
+}
+
+tasks.register('printArgs') { doLast { println 'ARGS=' + tasks.compileJava.options.compilerArgs.join('|') } }
+tasks.register('printCompileCp') {
+    doLast { new File(projectDir, 'compile-cp.txt').text = sourceSets.main.compileClasspath.asPath }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.property('minecraft_version')}"
+    mappings loom.officialMojangMappings()
+    implementation "net.fabricmc:fabric-loader:${project.property('fabric_loader_version')}"
+    implementation "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
+    annotationProcessor "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.property('fabric_api_version')}"
+
+    implementation files('libs/jlayer-1.0.1.4.jar')
+    implementation files('libs/jcodec-0.2.5.jar')
+    implementation files('libs/jcodec-javase-0.2.5.jar')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version,
+               'minecraft_version': project.property('minecraft_version'),
+               'java_version': javaVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    doFirst { println 'CMPARGS=' + options.compilerArgs.join('|') }
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+jar {
+    // Fabric 只认带 fabric.mod.json 的嵌套包，jcodec/jlayer 必须平铺进主 jar，
+    // 否则实机 org.jcodec... / javazoom... 会 ClassNotFound。
+    from(zipTree('libs/jlayer-1.0.1.4.jar')) { exclude 'META-INF/**' }
+    from(zipTree('libs/jcodec-0.2.5.jar')) { exclude 'META-INF/**' }
+    from(zipTree('libs/jcodec-javase-0.2.5.jar')) { exclude 'META-INF/**' }
+}
+
+// 公共源码：与同组端口完全一致的文件放在 ../fabric-121x-shared，本端口只保留差异文件。
+sourceSets {
+    main {
+        java { srcDirs = ['src/main/java', '../fabric-121x-shared/src/main/java'] }
+        resources { srcDirs = ['src/main/resources', '../fabric-121x-shared/src/main/resources'] }
+    }
+}

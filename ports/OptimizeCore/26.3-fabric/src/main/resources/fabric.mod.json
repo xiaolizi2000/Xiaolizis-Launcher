@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "optimizecore",
+  "version": "1.1.0",
+  "name": "OptimizeCore",
+  "description": "面向 Minecraft 26.3 / Fabric 的轻量优化模组：实体渲染剔除、粒子上限、掉落物合并、远处生物 AI 降频。",
+  "authors": [
+    "xiaolizi2000"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.optimizecore.OptimizeCore"
+    ]
+  },
+  "mixins": [
+    "optimizecore.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

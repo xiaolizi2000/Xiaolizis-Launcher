@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.xiaolizi.bridge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "EquipmentChangeMixin",
+    "ItemMaxStackMixin",
+    "PlayerAttachmentMixin"
+  ],
+  "client": [
+    "EntityRenderersMixin",
+    "HudLayerMixin",
+    "KeyboardHandlerMixin",
+    "MinecraftInteractionMixin",
+    "MouseHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
